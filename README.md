@@ -2,13 +2,15 @@
 
 Use Bangladesh’s administrative hierarchy and post offices in a Laravel for Rust application. The crate embeds the English and Bangla names, government website addresses, available district coordinates, and postal codes from the PHP package.
 
-## Install in a local application
+## Installation
 
-This crate targets Rust 1.99 and Laravel for Rust 0.1.4. From a Laravel application next to this repository, add the local dependency.
+From a Laravel for Rust application using Rust 1.99 or newer and Laravel for Rust 0.1.4, add the [crate from crates.io](https://crates.io/crates/laravel-bangladesh-geocode).
 
 ```sh
-cargo add --path ../laravel-bangladesh-geocode-rust
+cargo add laravel-bangladesh-geocode
 ```
+
+If you are developing the package alongside your application, use `cargo add --path ../laravel-bangladesh-geocode-rust` instead.
 
 Register the provider on the application builder in `src/app.rs`.
 
@@ -18,12 +20,32 @@ Register the provider on the application builder in `src/app.rs`.
 })
 ```
 
-Enable the database driver in the application's `laravel-rust` dependency. For MySQL, enable `database-mysql` and configure the application’s `.env` with the credentials for your database. For a local database named `rust`, the connection takes this form.
+### Choose a database
+
+The package uses your application’s default database connection. Enable the matching feature on the application’s existing `laravel-rust` dependency in `Cargo.toml`, then set the connection in the application’s `.env`.
+
+| Database | Feature on `laravel-rust` | URL scheme | Package verification |
+| --- | --- | --- | --- |
+| MySQL | `database-mysql` | `mysql://` | Setup, refresh, and pourashava commands tested on MySQL 8.4 |
+| SQLite | `database-sqlite` | `sqlite:` | Covered by the automated integration tests |
+| PostgreSQL | `database-postgres` | `postgres://` | Untested with this package |
+| MariaDB | `database-mysql` | `mariadb://` | Untested with this package |
+
+For a local **MySQL** database named `rust`, supply your database credentials.
 
 ```dotenv
 DB_CONNECTION=mysql
 DATABASE_URL=mysql://USERNAME:PASSWORD@127.0.0.1:3306/rust
 ```
+
+For a persistent **SQLite** database, use a file in the application’s writable `storage/app` directory.
+
+```dotenv
+DB_CONNECTION=sqlite
+DATABASE_URL=sqlite://storage/app/database.sqlite?mode=rwc
+```
+
+### Load the data
 
 Run setup from the application root.
 
@@ -86,6 +108,8 @@ For example, run `laravel db:seed post_offices` after migrations to refresh post
 ## Development and data source
 
 Run `cargo test` to exercise setup, relationships, repeat imports, transaction rollback, and production confirmation using private in-memory SQLite databases.
+
+For release verification, run `cargo publish --dry-run --locked --features laravel-rust/database-mysql`. The feature selects MySQL for Cargo’s verification build. Each consuming application selects its own driver.
 
 The datasets preserve the IDs and text from Faysal Ahamed’s PHP package at revision `2925942`. Nuhil Mehdy supplied the original division, district, and upazila data. [PHP source snapshot](https://github.com/devfaysal/laravel-bangladesh-geocode/tree/29259425d39468d8cb434e647af707541762dd60) · [Original dataset](https://github.com/nuhil/bangladesh-geocode)
 
