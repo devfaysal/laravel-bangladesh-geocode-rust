@@ -12,13 +12,33 @@ cargo add laravel-bangladesh-geocode
 
 If you are developing the package alongside your application, use `cargo add --path ../laravel-bangladesh-geocode-rust` instead.
 
-Register the provider on the application builder in `src/app.rs`.
+### Register the service provider
 
-```rust,ignore
-.with_providers(|providers| {
-    providers.add(laravel_bangladesh_geocode::BangladeshGeocodeServiceProvider);
-})
+After `cargo add`, register `BangladeshGeocodeServiceProvider` in **your application’s `src/app.rs`**. This step enables the package migrations and the `BangladeshGeocode:*` commands.
+
+Import the provider at the top of the file. In your existing `configure()` function, add `.with_providers(...)` to the `Application::configure()` chain alongside your existing configuration. If you already have a `.with_providers(...)` block, add just the `providers.add(...)` line inside it.
+
+```rust
+use laravel::Application;
+use laravel::foundation::ApplicationBuilder;
+use laravel_bangladesh_geocode::BangladeshGeocodeServiceProvider;
+
+pub fn configure() -> ApplicationBuilder {
+    Application::configure()
+        .with_providers(|providers| {
+            providers.add(BangladeshGeocodeServiceProvider);
+        })
+        // Continue with your application's existing migrations, routes, and middleware.
+}
 ```
+
+From the application root, verify that Laravel recognizes the command before loading data.
+
+```sh
+laravel BangladeshGeocode:setup --help
+```
+
+If Laravel reports `unknown command`, check that the application you are running includes the provider registration above.
 
 ### Choose a database
 
